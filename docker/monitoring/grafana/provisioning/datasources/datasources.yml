@@ -6,8 +6,10 @@ datasources:
     access: proxy
     url: http://prometheus:9090
     isDefault: true
-
-  - name: Zipkin
-    type: zipkin
+  - name: Tempo
+    type: tempo
     access: proxy
-    url: http://zipkin:9411
+    url: http://tempo:3200
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki

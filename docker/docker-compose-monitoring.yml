@@ -46,69 +46,23 @@ services:
     networks:
       - ecommerce-net
 
-  zipkin:
-    image: openzipkin/zipkin:3.4
-    container_name: zipkin
-    restart: unless-stopped
-    ports:
-      - "9411:9411"
-    networks:
-      - ecommerce-net
-
-  elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.0
-    container_name: elasticsearch
-    restart: unless-stopped
-    environment:
-      - discovery.type=single-node
-      - xpack.security.enabled=false
-      - ES_JAVA_OPTS=-Xms512m -Xmx512m
-    ports:
-      - "9201:9200"
+  tempo:
+    image: grafana/tempo:2.10.10
+    container_name: tempo
+    command: [ "-config.file=/etc/tempo.yml" ]
     volumes:
-      - elasticsearch_data:/usr/share/elasticsearch/data
-    networks:
-      - ecommerce-net
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
-      interval: 15s
-      timeout: 5s
-      retries: 10
-
-  logstash:
-    image: docker.elastic.co/logstash/logstash:8.14.0
-    container_name: logstash
-    restart: unless-stopped
+      - ./monitoring/tempo.yml:/etc/tempo.yml:ro
+      - tempo_data:/var/tempo
     ports:
-      - "5044:5044"
-    volumes:
-      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline:ro
-    environment:
-      - LS_JAVA_OPTS=-Xms256m -Xmx256m
-    depends_on:
-      elasticsearch:
-        condition: service_healthy
-    networks:
-      - ecommerce-net
-
-  kibana:
-    image: docker.elastic.co/kibana/kibana:8.14.0
-    container_name: kibana
-    restart: unless-stopped
-    ports:
-      - "5601:5601"
-    environment:
-      ELASTICSEARCH_HOSTS: http://elasticsearch:9200
-    depends_on:
-      elasticsearch:
-        condition: service_healthy
+      - "4317:4317"   # OTLP gRPC
+      - "3200:3200"   # Tempo query API
     networks:
       - ecommerce-net
 
 volumes:
   prometheus_data:
   grafana_data:
-  elasticsearch_data:
+  tempo_data:
 
 networks:
   ecommerce-net:
