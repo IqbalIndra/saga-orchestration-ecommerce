@@ -31,11 +31,13 @@ public class DlqOrchestratorConsumer {
     String exceptionType = extractStringHeader(record.headers(), "X-Exception-Type");
     String exceptionMessage = extractStringHeader(record.headers(), "X-Exception-Message");
 
-    DlqEvent dlqEvent = DlqEvent.readyForRetry(
+    /*DlqEvent dlqEvent = DlqEvent.readyForRetry(
         null,
         record.key(),
 
-    )
+    )*/
+
+    log.info("Original Topic : {}" , originalTopic);
 
   }
 
