@@ -1,15 +1,37 @@
 apiVersion: 1
 
 datasources:
-  - name: Prometheus
+  # Prometheus - Metrics with trace correlation
+  - name: My-Prometheus
     type: prometheus
     access: proxy
     url: http://prometheus:9090
-    isDefault: true
-  - name: Tempo
+    jsonData:
+      httpMethod: POST
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: tempo
+  # Tempo - Traces with log correlation
+  - name: My_Tempo
     type: tempo
     access: proxy
     url: http://tempo:3200
+    uid: tempo
     jsonData:
-      tracesToLogsV2:
-        datasourceUid: loki
+      httpMethod: GET
+      tracesToLogs:
+        datasourceUid: 'loki'
+      nodeGraph:
+        enabled: true
+  # Loki - Logs with trace correlation
+  - name: My-Loki
+    type: loki
+    uid: loki
+    access: proxy
+    url: http://loki:3100
+    jsonData:
+      derivedFields:
+        - datasourceUid: tempo
+          matcherRegex: \[.+,(.+?),
+          name: TraceID
+          url: $${__value.raw}

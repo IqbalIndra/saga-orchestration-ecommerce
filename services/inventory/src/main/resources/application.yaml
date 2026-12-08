@@ -49,20 +49,35 @@ management:
   tracing:
     sampling:
       probability: 1.0
-  zipkin:
+  otlp:
     tracing:
-      endpoint: http://${ZIPKIN_HOST:localhost}:9411/api/v2/spans
+      transport: grpc
+      endpoint: http://${TEMPO_HOST:localhost}:4317
   prometheus:
     metrics:
       export:
         enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+      environment: production
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      slo:
+        http.server.requests: 10ms,50ms,100ms,200ms,500ms,1s,2s
 
 logging:
-  pattern:
-    console: |-
-      {"timestamp":"%d{yyyy-MM-dd'T'HH:mm:ss.SSSZ}","level":"%level",
-      "service":"${spring.application.name}","traceId":"%X{traceId}",
-      "spanId":"%X{spanId}","thread":"%thread","logger":"%logger{36}",
-      "message":"%msg"}%n
   level:
+    root: INFO
     com.ecommerce.saga.orchestration: INFO
+  http:
+    # Directory where the rolling log file is written (relative to CWD or absolute).
+    # Must match the host-side path in the Alloy volume mount:
+    #   docker-compose.yml → ./logs:/var/log/spring
+    log-dir: logs
+  logback:
+    rollingpolicy:
+      max-file-size: 100MB   # rotate when a single file reaches this size
+      max-history: 30        # keep at most N daily archives
+      total-size-cap: 3GB
