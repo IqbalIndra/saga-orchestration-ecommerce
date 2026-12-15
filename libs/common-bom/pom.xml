@@ -25,6 +25,7 @@
         <grpc.version>1.65.1</grpc.version>
         <protobuf.version>3.25.3</protobuf.version>
         <google-protobuf.version>0.9.4</google-protobuf.version>
+        <logstash-logback-encoder.version>8.0</logstash-logback-encoder.version>
     </properties>
 
     <dependencyManagement>
@@ -107,6 +108,12 @@
                 <version>${mongock.version}</version> <!-- Use the latest stable v5 release -->
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <!-- Logstash Logback -->
+            <dependency>
+                <groupId>net.logstash.logback</groupId>
+                <artifactId>logstash-logback-encoder</artifactId>
+                <version>${logstash-logback-encoder.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

@@ -6,12 +6,16 @@ import com.ecommerce.saga.orchestration.order.application.port.in.CreateOrderUse
 import com.ecommerce.saga.orchestration.order.application.port.in.GetOrderUseCase;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import static net.logstash.logback.argument.StructuredArguments.kv;
 
 @RestController
 @RequestMapping("/orders")
 @RequiredArgsConstructor
+@Slf4j
 public class OrderController {
   private final CreateOrderUseCase createOrderUseCase;
   private final GetOrderUseCase getOrderUseCase;
@@ -19,6 +23,7 @@ public class OrderController {
 
   @GetMapping("/{id}")
   public ResponseEntity<OrderResponse> getOrderById(@PathVariable String id) {
+    log.info("Get Order :" , kv("orderId" , id));
     var result = getOrderUseCase.getOrderById(id);
     return ResponseEntity.ok(orderResponseMapper.toResponse(result));
   }
